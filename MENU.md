@@ -182,6 +182,7 @@ L(arge). ⭐ = one of the two novel ideas. Each row links its feature spec.
 - [ ] **P13** Auto-approve rules (a machine-local `.taskman-autoapprove.json` allowlist: a request matching a rule — e.g. open-terminal I9 — runs without Approve/Deny, still audited) — S — requires P01, P02 — [spec](features/P13-auto-approve-rules.md)
 - [ ] **P14** External notifications (`taskman notify`: a script adds a notification to the E04 panel; the same `--id` replaces the old one, `--clear --id` takes it back; Open task / terminal / link action; not approval-gated) — S — requires P01, P06, P12, E04 — [spec](features/P14-notify-command.md)
 - [ ] **P15** Embeddable reports (`embedFrom` in reports.json: a report may be framed by named origins — e.g. a tab of your own web app — with P08/P09 buttons still working; `frame-ancestors` everywhere else stays `'self'`) — S — requires P07, P08, P09 — [spec](features/P15-embeddable-reports.md)
+- [ ] **P16** `close-terminal` command (an agent asks to close its own or a named terminal after a delay counted from the call — default 5m; approval-gated, every step logged; tab shows ⏻ countdown + right-click cancel; skipped if the agent is working again) — M — requires P01, P06, P13, F14, F22, F23, H08 — [spec](features/P16-close-terminal-command.md)
 
 ## Epic Q — Time-bound tasks  · Start / Due, the Today view, repeating chores
 
