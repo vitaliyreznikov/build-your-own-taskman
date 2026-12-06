@@ -36,7 +36,7 @@ ordinary L02 `runs-on-alert` row:
 ```
 
 Everything after the check — once-per-incident, baseline on first sight, the K01
-countdown, L03 delivery into a live terminal, the timeline line, the Monitors
+queue and launch notification, L03 delivery into a live terminal, the timeline line, the Monitors
 view — is L02 unchanged.
 
 ### A check's result is its exit status
@@ -83,7 +83,7 @@ needs to run when the disk is actually getting full. A calendar cadence runs it
 too often or too late; a remote monitoring stack doesn't watch a laptop. A shell
 one-liner already expresses the condition precisely, and L02 already knows how to
 turn "a condition became true" into exactly one agent run with the human holding
-the countdown — the only missing piece is letting the condition be a local
+the off switch (the `runs-on-alert` row) — the only missing piece is letting the condition be a local
 command.
 
 ## Acceptance criteria (EARS)

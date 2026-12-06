@@ -9,8 +9,8 @@ novel: false
 
 ## What
 A task can be **armed on an alerting monitor**: when that monitor starts firing,
-the app launches the task's agent terminal — the same cancelable K01 countdown,
-the same F12 auto-start — with an extra prompt that names the alert. It is L01's
+the app launches the task's agent terminal — the same immediate K01 launch
+(announced by a desktop notification), the same F12 auto-start — with an extra prompt that names the alert. It is L01's
 "wait on an external thing, wake the agent when it happens" applied to a monitor
 instead of a pull request.
 
@@ -88,9 +88,10 @@ Monitors view shows it as firing, so you can still run the task by hand.)
 ### The reaction
 For each armed task not in DONE/CLOSED:
 
-1. Enqueue it on the **K01 autorun queue** with the usual ~15 s cancelable
-   countdown (notification + in-app banner). Several monitors firing at once
-   launch one terminal at a time, exactly like overdue autoruns.
+1. Enqueue it on the **K01 autorun queue**; it launches as soon as it reaches the
+   head of the queue (no countdown), announced by a desktop notification naming
+   the monitor and the task. Several monitors firing at once launch one terminal
+   at a time, exactly like overdue autoruns.
 2. If the task already has a live terminal → **deliver the same prompt into that
    terminal's running agent session** (L03) instead of starting a second agent;
    only if delivery fails, fall back to a desktop notification ("🚨
@@ -108,7 +109,8 @@ For each armed task not in DONE/CLOSED:
 4. Append a `{"kind":"monitor", …}` line to the task's `timeline.jsonl` if it is a
    v2 task (O05), naming the reference and the incident start.
 
-Cancelling the countdown skips **this incident** only; the row stays armed.
+There is no per-incident cancel (the K01 countdown was removed 2026-12-06); to
+stop reacting, delete the `runs-on-alert` row.
 
 ### State and UI
 - **`.monitor-status.json`** (machine-local, gitignored, like `.pr-status.json`):
@@ -134,8 +136,8 @@ next time memory alerts, re-check a fix the next time the page fires. Without a
 trigger the human has to be awake, notice the page, remember which task wanted
 it, and open it — and the window has usually closed by then. Arming the task on
 the monitor's own ID makes the alert itself start the investigation, with the
-human still holding the off switch (the countdown) and the approval (the
-prompt).
+human still holding the off switch (the `runs-on-alert` row) and the approval
+(the prompt).
 
 ## Acceptance criteria (EARS)
 - The system shall let a task be armed on one or more monitor references,
@@ -161,22 +163,20 @@ prompt).
   into the firing state in the window from the rule's state history, plus the
   current incident if the rule is firing now.
 - When a check finds one or more incidents newer than the last one handled and
-  the task is not DONE or CLOSED, the system shall begin **one** K01 countdown for
+  the task is not DONE or CLOSED, the system shall begin **one** K01 fire for
   that task whose prompt lists every new incident with its start time and
   whether it is still firing.
 - The system shall react at most **once per incident**: a later check, or an app
   relaunch, shall not fire again for an incident already handled.
 - When a reference is checked for the first time, the system shall treat an
   incident already firing as handled and shall not fire.
-- When the countdown elapses and the task has no live terminal, the system shall
+- When the fire launches and the task has no live terminal, the system shall
   open its terminal (F12, F09) with the monitor prompt appended to the
   work-on-task prompt in one submission.
-- When the countdown elapses and the task has a live terminal, the system shall
+- When the fire launches and the task has a live terminal, the system shall
   deliver the monitor prompt into that terminal's agent session (L03) and shall
   not start a second agent; when delivery fails, it shall show a notification
   naming the monitor and the task.
-- When the user cancels the countdown, the system shall skip that incident and
-  shall keep the row armed.
 - When the task is a v2 task, the system shall append one `monitor` line to its
   timeline per fired incident.
 - When a reference cannot be evaluated (unknown source, credential command
@@ -215,12 +215,12 @@ prompt).
   incident already reacted to — and fire for incidents that start after it. With
   window checks this is enough: an older incident cannot appear in a later
   window.
-- **Reuse the autorun queue, don't build a second countdown.** Add an "external
+- **Reuse the autorun queue, don't build a second one.** Add an "external
   fire" entry point to the K01 scheduler (a transient target carrying an
-  `extraPrompt`), so the countdown, one-at-a-time queue, post-fire gate and the
+  `extraPrompt`), so the launch notification, one-at-a-time queue, post-fire gate and the
   live-terminal rule are shared. The extra prompt rides the same path L01 uses
   (`extraPrompt` appended in the F12 submission). An external target patches
-  nothing on cancel or fire — the row is the arm, and it stays.
+  nothing on fire — the row is the arm, and it stays.
 - **Credentials:** run `tokenCmd` with a timeout, cache the token in memory for a
   few minutes, drop it on a 401/403 and re-run once.
 - **New relation type** = D04: add `runs-on-alert` to the relation-type union and
@@ -233,5 +233,5 @@ prompt).
   each check that finds new incidents (reference, incident starts, armed tasks),
   every ok↔error transition with the error text, and what each queued fire
   ended as (agent started / delivered into a live session / delivery failed →
-  notified / cancelled / dropped because the task closed). The status file only
+  notified / dropped because the task closed). The status file only
   holds the latest state, so the log is the only overnight history.

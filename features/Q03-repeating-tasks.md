@@ -101,8 +101,8 @@ single Column value cannot hold.
   `skipped` with its scheduled Due and leave the row unchanged.
 - The system shall append to `due-log.jsonl`, never rewrite it.
 - While a task repeats, its Autorun shall be either off or **`each`** — launch
-  the task's agent terminal at the start of **every** occurrence (K01's countdown,
-  gate and "terminal already open" rules apply). A `once`/`cron:` autorun on a
+  the task's agent terminal at the start of **every** occurrence (K01's immediate
+  launch, queue, gate and "terminal already open" rules apply). A `once`/`cron:` autorun on a
   repeating task shall not fire (the Repeat schedule is the one owner of Start).
 - When Repeat is set on a task whose Autorun is `once` or `cron:`, the system
   shall change its Autorun to `each`, keeping the "an agent runs this" intent.

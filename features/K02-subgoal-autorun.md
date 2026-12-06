@@ -12,8 +12,9 @@ K01 arms a **task** to launch itself at its `NextAction`. K02 pushes the same
 mechanism down one level: a **subgoal** of a v2 document (O03) can be armed to
 launch **its own** terminal (O09) when its scheduled moment arrives — no click,
 no human present. It is K01's scheduler generalized from "task" to "task *or*
-subgoal," reusing the same cancelable countdown, the same one-at-a-time queue,
-and the same post-fire disarm/advance rules.
+subgoal," reusing the same immediate, notification-announced launch (no
+countdown since 2026-12-06), the same one-at-a-time queue, and the same post-fire
+disarm/advance rules.
 
 Two new per-subgoal fields carry the schedule, stored inside the subgoal node in
 `I<N>.json` (never in `tasks.md`, where subgoals do not live):
@@ -72,18 +73,16 @@ clocks.
   inside the git-synced `I<N>.json`.
 - When an armed subgoal's `nextAction` time arrives while the app is running, the
   system shall begin a fire for that subgoal.
-- When a fire begins, the system shall show a cancelable countdown (notification +
-  in-app banner identifying the subgoal) before launching the agent.
-- When the countdown elapses without cancellation, the system shall open **that
+- When a fire begins, the system shall launch it immediately, with no countdown and
+  no cancel step, and shall show a non-blocking desktop notification
+  "▶ Autorun: <subgoal title>" announcing the launch.
+- When a fire begins, the system shall open **that
   subgoal's** terminal (O09), move the parent task to IN PROGRESS (F09),
   auto-start the agent, and type the **work-on-subgoal** prompt.
 - When a `once` subgoal fire completes, the system shall clear that subgoal's
   `autorun` and `nextAction`.
 - When a `cron` subgoal fire completes, the system shall keep the subgoal's
   `autorun` and set its `nextAction` to the next occurrence of the expression.
-- When the user cancels a `once` subgoal fire, the system shall disarm that
-  subgoal; when the user cancels a `cron` subgoal fire, the system shall skip that
-  occurrence and advance the subgoal's `nextAction` to the next.
 - The system shall not fire a subgoal that is `done`, nor any subgoal whose parent
   task is in a terminal/closed column (DONE/CLOSED).
 - The system shall serialize task and subgoal fires through one shared queue so
@@ -97,7 +96,7 @@ clocks.
 ## Build notes
 - Reuse, don't fork: generalize K01's scheduler to a target that is a task **or** a
   subgoal (`{ taskId, subgoalId? }`), keyed by a composite id (`I166` vs
-  `I166#g1.2`). Keep the one queue, the one gate, the one 15-second countdown.
+  `I166#g1.2`). Keep the one queue and the one gate (fires launch immediately, as in K01).
 - Enumerate armed subgoals from the already-maintained document index (O07), not by
   re-reading every `I<N>.json` from disk. Skip `done` subgoals and subgoals whose
   parent task is DONE/CLOSED.
@@ -115,4 +114,4 @@ clocks.
   subgoal row — the subgoal-scoped twin of K01's task-detail control and card
   badge.
 - The `autorun`/`nextAction` fields are git-synced (subgoal configuration); the
-  transient "a countdown is showing" state stays machine-local, like `.llm-status`.
+  transient queue / in-flight fire state stays machine-local, like `.llm-status`.

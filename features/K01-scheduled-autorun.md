@@ -30,22 +30,21 @@ existing "future `NextAction` ⇒ dimmed/hidden" behaviour (B10) and the existin
 long-delay timer (E03) keep working unchanged — autorun is purely an extra action
 layered onto the moment the timer fires.
 
-### Guardrail: cancelable countdown
-Because a fire launches an *autonomous* agent, firing is not instantaneous. On
-fire the app shows a **~15-second cancelable countdown** (a desktop notification +
-an in-app banner) before it types `claude`:
+### Fires launch immediately (announced, not gated)
+A fire launches **immediately** — there is no countdown and no Cancel. Arming the
+task *is* the consent; to stop a fire, disarm it (clear `autorun`) before its
+`NextAction`. Each launch is still **announced** by a non-blocking desktop
+notification **"▶ Autorun: <title>"** (click brings the app forward, where the
+task's terminal is opening), so an agent never starts unnoticed.
 
-- Cancel a `once` fire → **disarm it** (clear `autorun`); the user chose not to run
-  it this time.
-- Cancel a `cron` fire → **skip this occurrence** and advance `NextAction` to the
-  next slot.
-- Closing the app during a countdown counts as a skip; the fire is re-evaluated as
-  overdue on next launch (see catch-up).
+> Earlier versions showed a ~15-second cancelable countdown (notification + in-app
+> banner) before every fire. In practice it only delayed fires the owner had
+> already decided on, so it was removed for every kind of fire (2026-12-06).
 
 ### Catch-up on launch (the app must be running to launch a terminal)
 Launching a terminal is a renderer/xterm operation, so autorun can only fire while
 the desktop app is open. If an armed task's `NextAction` is already in the past
-when the app starts, it fires **once** immediately (through the same countdown).
+when the app starts, it fires **once** immediately.
 Several overdue tasks fire **sequentially**, not all at once, so the user doesn't
 get a wall of terminals. A `cron` task then advances to its next future slot.
 
@@ -55,7 +54,7 @@ The whole app is "point an agent at a task." F12 removed the friction of typing
 right time*. Recurring chores (a nightly sync, a Monday-morning triage, a
 usage-window warmup) become "arm it once and walk away" instead of "remember to
 open the terminal." It turns `NextAction` from a passive radar pointer into an
-active scheduler while keeping the human in the loop via the countdown.
+active scheduler; the launch notification keeps the human informed.
 
 > The reference author already runs a daily headless warmup via an OS LaunchAgent;
 > autorun brings that pattern *inside* TaskMan, where it can target any task, carry
@@ -66,20 +65,19 @@ active scheduler while keeping the human in the loop via the countdown.
   `cron:<expr>` recurrence, persisted in the git-synced task index.
 - When an armed task's `NextAction` time arrives while the app is running, the
   system shall begin a fire for that task.
-- When a fire begins, the system shall show a cancelable countdown (notification +
-  in-app banner) before launching the agent.
-- When the countdown elapses without cancellation, the system shall open the
-  task's terminal, move it to IN PROGRESS (F09), auto-start the agent, and type the
+- When a fire begins, the system shall launch it immediately, with no countdown and
+  no cancel step, and shall show a non-blocking desktop notification
+  "▶ Autorun: <title>" announcing the launch.
+- When the user clicks the launch notification, the system shall bring the app
+  window forward.
+- When a fire begins, the system shall open the task's terminal, move it to IN PROGRESS (F09), auto-start the agent, and type the
   work-on-task prompt (F12).
 - When a `once` fire completes, the system shall clear the task's `autorun` field
   and clear its `NextAction`.
 - When a `cron` fire completes, the system shall keep the `autorun` field and set
   `NextAction` to the next occurrence of the expression.
-- When the user cancels a `once` fire, the system shall disarm it; when the user
-  cancels a `cron` fire, the system shall skip that occurrence and advance to the
-  next.
 - When an armed task's `NextAction` is already past at app launch, the system shall
-  fire it once (with countdown), firing multiple overdue tasks sequentially.
+  fire it once, firing multiple overdue tasks sequentially.
 - Autorun shall arm regardless of task priority (unlike the P0-only notification of
   E01) and shall not fire for tasks in a terminal/closed column (DONE/CLOSED).
 - When a `cron` expression has no computable next occurrence (malformed), the
@@ -103,11 +101,12 @@ active scheduler while keeping the human in the loop via the countdown.
   each fire, and write it into `NextAction`. Do not attempt to catch up *every*
   missed cron slot — collapse a backlog to a single catch-up fire, then jump to the
   next future slot.
-- The countdown is the safety valve for an autonomous launch — keep it visible and
-  trivially cancelable (matches the project's "no unguarded auto-apply of sensitive
-  actions" stance). Batch/serialize catch-up fires so overdue tasks don't spawn a
-  storm of terminals.
+- No countdown: a fire takes its slot in the one-at-a-time queue and launches at
+  once; the guard is the arming itself plus the launch notification. Keep the
+  batching/serialization — catch-up fires go one at a time (each holds the queue
+  until its session starts and settles) so overdue tasks don't spawn a storm of
+  terminals.
 - UI: a card badge (⏰ once / 🔁 cron) and an autorun control in the task's detail
   panel next to the `NextAction` picker (off / once / cron-with-expression).
-- The `autorun` field is git-synced (it's task configuration), but the transient
-  "a countdown is currently showing" state is machine-local, like `.llm-status`.
+- The `autorun` field is git-synced (it's task configuration); the transient queue
+  / in-flight fire state is machine-local, like `.llm-status`.

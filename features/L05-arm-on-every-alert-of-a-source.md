@@ -23,7 +23,7 @@ matchers on a Prometheus-compatible source:
 
 Everything else is L02: the same `runs-on-alert` relation, the same machine-local
 `.monitor-sources.json`, the same "each check covers the gap since the last
-successful one" window, the same K01 countdown, and the same L03 delivery into
+successful one" window, the same K01 queue and launch notification, and the same L03 delivery into
 the task's live terminal. What changes is the unit of an **incident**: for a
 wildcard it is one **alert instance** (one alert rule plus its labels, or one
 Datadog monitor plus its group) starting to fire, and one check can find many of
@@ -100,8 +100,8 @@ TaskMan stays a delivery mechanism; the comparison is ordinary agent work.
   incidents held back shall be sent once the interval has passed even if no new
   incident arrives.
 - Where a source sets `quiet: true`, the system shall deliver its fires without
-  the K01 countdown, the in-app countdown banner, a desktop notification or a
-  sound; when such a delivery fails, the system shall show a notification
+  the K01 launch notification (no desktop notification, no popup, no
+  sound); when such a delivery fails, the system shall show a notification
   without sound naming the task and the reason.
 - The Monitors view shall show a wildcard row with the number of alerts firing
   on it now and the time of the last delivered incident.
