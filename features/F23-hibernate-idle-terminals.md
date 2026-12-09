@@ -120,8 +120,12 @@ user's place; hibernating frees the memory and keeps both.
   While the agent is idle (`done` / `attention`), any such child is a background
   shell. Other children (MCP servers, `caffeinate`) don't count.
 - **The exit dialog** renders numbered options, one of them `N. Stay`; pressing
-  that digit selects it. Fall back to Escape if no Stay line is found, and check
-  the input box came back.
+  that digit selects it (Escape if it didn't take), then check the input box came
+  back. Recognise it by its wording *and* a line that is exactly `N. Stay`, and
+  only while the input box is gone — conversation text that merely quotes the
+  dialog must not count. Its selection cursor (`❯ 1. Exit and stop tasks`) uses
+  the same `❯` as the input box, so a `❯ <digit>.` line is a menu, never the box.
+  Press keys only while the agent is still the pane's process — never into a shell.
 - **Idle signal:** tmux's `#{session_activity}` (epoch seconds of the last pane
   output) — an idle Claude at its prompt prints nothing. Combine with a
   renderer-reported "last viewed" time per session (the renderer pings on every
