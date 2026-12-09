@@ -142,6 +142,25 @@ tells you something".
   new session was started.
 - The system shall deliver a scheduled autorun fire with the same work-on-task /
   work-on-subgoal prompt the fire would have typed into a newly opened terminal.
+- Before sending into a running agent, the system shall check that the agent is
+  at its input prompt (its input box is on screen). *(Added 2026-12-09, I877.)*
+- If the agent shows Claude Code's exit-confirmation dialog ("Background work is
+  running … Stay"), then the system shall choose **Stay** and, once the input box
+  is back, deliver as usual — TaskMan keeps such terminals alive on purpose, and
+  the half-done exit was what stalled them.
+- If the agent shows any other dialog, menu or permission prompt instead of its
+  input box, then the system shall not send the message (it would only queue
+  unread behind the prompt) and shall fall back to the notification, saying the
+  terminal is waiting on a prompt.
+- If the previous message the system delivered into the same session is still
+  unread — the agent was not working then and its status has not changed since
+  — then the system shall not send another one: it shall try the dialog recovery
+  above and otherwise fall back to the notification ("still hasn't picked up the
+  trigger delivered at HH:MM"). A stuck session therefore holds at most one
+  unread TaskMan message, never a pile.
+- When the dialog recovery lets that earlier unread message through and the new
+  trigger has the same header (the same schedule fired again), the system shall
+  not send the duplicate.
 
 ## Build notes
 - **Helper invocation.** `claude -p --model haiku --allowedTools ListAgents SendMessage`
@@ -221,6 +240,14 @@ tells you something".
   task-level trigger. Ordering by "most recently active" across both kinds is
   the bug this rules out: a busy subgoal worker would steal every task-level
   trigger from the orchestrating task terminal.
+- **A peer message is queued, not read.** `SendMessage` succeeds as soon as the
+  message is in the target's inbox; a target stuck in a dialog (I877: F23's own
+  `/exit` → "Background work is running") accepted 18 hourly autorun messages
+  and processed them all at once when someone pressed Stay. So check the pane
+  first (`capture-pane -e -p`, the same input-box test F23 uses) and remember,
+  per session, the status entry (state + updatedAt + message) at the last send:
+  identical later, with the agent idle at send time, means unread. Keep it in
+  memory — an app restart forgets it, which at worst allows one more message.
 - **Log each delivery** (`[deliver]`): target session, account, and outcome
   (`SENT <peer>` / no live session / failure reason), so a delivery can be
   audited after the fact — the success notification is gone by morning.

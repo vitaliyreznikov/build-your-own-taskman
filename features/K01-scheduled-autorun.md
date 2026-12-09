@@ -83,6 +83,15 @@ active scheduler; the launch notification keeps the human informed.
 - When a `cron` expression has no computable next occurrence (malformed), the
   system shall treat the task as un-armed and surface it as invalid rather than
   fire.
+- The system shall fire a given armed time (`NextAction`, or the `each`
+  occurrence) at most once per target: if, after a fire, the target still shows
+  the time that already fired (its record change was lost to a concurrent
+  rewrite of the file), the system shall re-apply the record change instead of
+  firing again. *(Added 2026-12-09, I877: several cron targets due in the same
+  minute rewrote `tasks.md` concurrently, one write reverted another's advanced
+  `NextAction`, and the reverted target fired — and delivered — twice.)*
+- The system shall apply a fire's record change before it lets the next queued
+  fire start.
 - When a fire finds a terminal already open for the task, the system shall not
   launch a second agent on top of it, and shall still apply the fire's record
   change (disarm / advance). Without L03 it notifies; with L03 it delivers the

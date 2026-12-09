@@ -62,6 +62,17 @@ user's place; hibernating frees the memory and keeps both.
   user would (`/exit`), keeping the tmux session, scrollback and tab.
 - If the agent has not exited within 15 seconds, the system shall drop the record
   and leave the terminal as it was.
+- If the agent answers the `/exit` with a confirmation dialog instead of exiting
+  (Claude Code's "Background work is running — Exit and stop / Move to
+  background / Stay"), then the system shall choose **Stay** at once, drop the
+  record and leave the agent at its input prompt — never leave its own dialog
+  open. *(Amended 2026-12-09, I877: an overnight sweep `/exit`-ed a long-lived
+  cron terminal that had a background shell; the dialog sat open for 17 hours,
+  every hourly L03 delivery queued unread behind it and nothing ran.)*
+- The system shall treat a shell command still running under the agent process
+  as running background work (not safe), in addition to what the agent's footer
+  shows — the footer can be crowded out (e.g. by an update notice), the process
+  tree cannot.
 - While a terminal is hibernated, the system shall show 💤 on its tab instead of
   the agent-status icon, and say "asleep — view to wake" in its hover text.
 - When the user views a hibernated terminal (tab click, task-panel terminal, or a
@@ -104,6 +115,13 @@ user's place; hibernating frees the memory and keeps both.
   delivery found no peer — repeatedly.)*
 
 ## Build notes
+- **Background shells by process.** Claude Code runs each Bash command as a child
+  of the agent process — `<shell> -c source <configDir>/shell-snapshots/snapshot-… && eval …`.
+  While the agent is idle (`done` / `attention`), any such child is a background
+  shell. Other children (MCP servers, `caffeinate`) don't count.
+- **The exit dialog** renders numbered options, one of them `N. Stay`; pressing
+  that digit selects it. Fall back to Escape if no Stay line is found, and check
+  the input box came back.
 - **Idle signal:** tmux's `#{session_activity}` (epoch seconds of the last pane
   output) — an idle Claude at its prompt prints nothing. Combine with a
   renderer-reported "last viewed" time per session (the renderer pings on every
