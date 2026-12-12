@@ -14,14 +14,14 @@ Every filter button for the terminal strip **only adds**. A terminal is shown wh
 - at least one of its **state tags** is pressed.
 
 A terminal's state tags: its agent state (⚠️ attention, 🔐 approval, ⏳ waiting,
-🤖 working, ✅ done, or ▪ awake with no status); a hibernated terminal (F23) has 💤
-instead. **A sleeping terminal is never shown while 💤 is released** — not through
-⚠️, not through ★: 💤 is its only way into the strip. The status it went to sleep
+🤖 working, ✅ done, or 🔌 awake with no status); a hibernated terminal (F23) has 🌙
+instead. **A sleeping terminal is never shown while 🌙 is released** — not through
+⚠️, not through ★: 🌙 is its only way into the strip. The status it went to sleep
 with (e.g. ⚠️ a question waiting) still counts in the tally totals and the popup's
 overlaps, so you can see that 12 of the sleepers have a question.
 
 **State chips live in the F11 tally** under the search box (the "234 term ⚠️ 33 …"
-block): each chip is now a toggle button, and the tally gains a 💤 chip and the ★
+block): each chip is now a toggle button, and the tally gains a 🌙 chip and the ★
 chip. Pressed = filled with one accent colour, the same for every chip (the state's colour stays in its icon), so every chip changes the same way; released = hollow,
 dashed, faded, with a grey icon — the two must be told apart at a glance.
 
@@ -42,8 +42,8 @@ terminals that pass the state filter.
 
 The tally's total reads `shown/total term` (just `total term` when nothing is
 hidden) and is a button: it opens a **stats popup** with the full numbers — each
-state with a bar and its overlaps ("⚠️ 33 · 12 💤"), a per-category table (all, ⚠️,
-⏳, 🤖, 💤), task / subgoal / intake terminals, starred and orchestrator (F25)
+state with a bar and its overlaps ("⚠️ 33 · 12 🌙"), a per-category table (all, ⚠️,
+⏳, 🤖, 🌙), task / subgoal / intake terminals, starred and orchestrator (F25)
 counts. The state rows in the popup toggle the same filter.
 
 Filtering is view-only: nothing is woken, closed or put to sleep.
@@ -54,7 +54,7 @@ into 30 tabs of which 5 matter. The user also wants to drop the terminals that d
 need them right now — agents that are working, or waiting on CI — and see only what
 waits for them.
 
-Two earlier cuts subtracted ("Active only", then `−N 💤`). Mixed with the additive
+Two earlier cuts subtracted ("Active only", then `−N 🌙`). Mixed with the additive
 ★ and category filters, a subtracting button made the numbers hard to read, and
 because a terminal can be both asleep and waiting for an answer, one subtraction
 hid things the user still wanted. With every button adding, a pressed chip always
@@ -67,12 +67,12 @@ means "show these", and `+N` always means "this many more (or fewer) tabs".
   checked, or `+★` is pressed and it is starred) and at least one of its state tags
   is pressed.
 - The system shall give an awake terminal exactly one state tag (its agent state, or
-  ▪ when it has none) and a hibernated terminal only the 💤 tag for visibility.
-- While 💤 is released, the system shall not show any hibernated terminal, whatever
+  🔌 when it has none) and a hibernated terminal only the 🌙 tag for visibility.
+- While 🌙 is released, the system shall not show any hibernated terminal, whatever
   other chips, categories or ★ are pressed.
 - The system shall count a hibernated terminal's recorded status (e.g. ⚠️) in that
   state's tally total and as an overlap in the stats popup.
-- The system shall show the state chips, including 💤, in the terminal tally, each
+- The system shall show the state chips, including 🌙, in the terminal tally, each
   as a toggle button showing pressed or released.
 - The system shall show a chip for every tag that at least one open terminal
   carries, and for every released tag.
@@ -101,18 +101,21 @@ means "show these", and `+N` always means "this many more (or fewer) tabs".
 - If every open terminal is hidden by the filters, then the system shall say in the
   empty strip which filter hides them, instead of a blank pane.
 - The system shall persist the released state tags and `+★` locally across app
-  restarts; a previously saved "Active only" setting shall start with 💤 released.
+  restarts; a previously saved "Active only" setting shall start with 🌙 released.
 - Toggling any chip shall not wake, close or hibernate any terminal and shall not
   change any tmux session.
 
 ## Build notes
+- Icons: 🌙 asleep (was 💤, too faint on a dark sidebar); 🔌 "no agent running" —
+  the terminal is awake but no agent reports a state (it exited, hasn't started, or
+  something else runs there). It is not a question; that is ⚠️.
 - One pure helper gives a terminal's tags (hibernation record first, else the agent
-  status, else ▪); the strip predicate (F22's `terminalVisible`), the chip numbers,
+  status, else 🔌); the strip predicate (F22's `terminalVisible`), the chip numbers,
   the category counts and the popup all use it.
 - Store the *released* tags (`Set`), so a state that appears later is shown by
   default.
 - The asleep set is the F23 hibernation records the main process already pushes.
 - The sidebar is 200px wide (172px of content): chips are icon + number, words go in
   the tooltip.
-- An F14 restore brings every terminal back asleep; with 💤 released the strip is
+- An F14 restore brings every terminal back asleep; with 🌙 released the strip is
   empty and the empty-state message says so.

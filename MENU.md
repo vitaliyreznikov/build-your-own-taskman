@@ -94,12 +94,12 @@ L(arge). ⭐ = one of the two novel ideas. Each row links its feature spec.
 - [ ] **F20** Filter terminal tabs by board (sidebar checkboxes hide a board's terminals) — S — requires F06, A05 — [spec](features/F20-terminal-board-filter.md)
 - [ ] **F21** Persistent default terminal provider (Claude or Codex) — M — requires F12 — [spec](features/F21-default-terminal-provider.md)
 - [ ] **F22** Starred terminals (right-click star; sidebar "★ Starred" shows them across categories) — S — requires F20 — [spec](features/F22-starred-terminals.md)
-- [ ] **F23** ⭐ Hibernate idle agent terminals (💤 tab stays; view wakes the same conversation; reboot restore comes back asleep) — M — requires F14, H08, I01, J03 — [spec](features/F23-hibernate-idle-terminals.md)
+- [ ] **F23** ⭐ Hibernate idle agent terminals (🌙 tab stays; view wakes the same conversation; reboot restore comes back asleep) — M — requires F14, H08, I01, J03 — [spec](features/F23-hibernate-idle-terminals.md)
 - [ ] **F24** "Started by" terminal filter (PR-review auto-launched terminals vs the rest; 🔁 tab mark) — S — requires F20, F22, L01 — [spec](features/F24-started-by-terminal-filter.md)
 - [ ] **F25** Orchestrator tab mark (right-click toggle; purple tab + 📡 on the tab and in the window title; view only) — S — requires F22, J03 — [spec](features/F25-orchestrator-tab-mark.md)
 - [ ] **F26** ⭐ "+" opens a short-lived intake session (per-category prompt files, memory of the last 10 intakes, hands off via `taskman run [--new]`, tab on the left, closes itself 15 min after a hand-off; supersedes F13 on "+") — M — requires F13, B18, P02, P03, F06 — [spec](features/F26-intake-session-on-plus.md)
 - [ ] **F27** One shared tab order every strip shows (main, filtered, task panel, subgoal list) — reorders land everywhere — S — requires F07, F14 — [spec](features/F27-one-shared-tab-order.md)
-- [ ] **F28** Additive terminal filter — state chips in the F11 tally (`+N`, a terminal shows if any of its tags is pressed; 💤 is a tag), a `+N ★` chip, a stats popup from the tally total — M — requires F11, F20, F22, F23 — [spec](features/F28-active-only-terminal-filter.md)
+- [ ] **F28** Additive terminal filter — state chips in the F11 tally (`+N`, a terminal shows if any of its tags is pressed; 🌙 is a tag), a `+N ★` chip, a stats popup from the tally total — M — requires F11, F20, F22, F23 — [spec](features/F28-active-only-terminal-filter.md)
 
 ## Epic G — Prompt-parts library
 

@@ -14,7 +14,7 @@ client, …). With dozens of tabs open that is gigabytes of RAM and swap for
 conversations nobody is looking at.
 
 **Hibernation** exits the idle agent but keeps everything the user sees: the tab
-stays in the strip (with a 💤 marker), the tmux session and its scrollback stay,
+stays in the strip (with a 🌙 marker), the tmux session and its scrollback stay,
 and the shell stays in the conversation's directory. The conversation id is
 recorded first. When the user next **views** the tab, the app types
 `claude --resume <id>` into it and the same conversation comes back.
@@ -22,8 +22,8 @@ recorded first. When the user next **views** the tab, the app types
 Three ways in:
 - **Automatic** — a periodic sweep hibernates every terminal that is idle past a
   threshold (default 3 h) and is safe to stop (see criteria).
-- **Manual** — a tab's right-click menu has "💤 Sleep"; the tab bar shows
-  "🤖 N · 💤 M" (live agents, sleeping tabs), and clicking it sleeps every safe
+- **Manual** — a tab's right-click menu has "🌙 Sleep"; the tab bar shows
+  "🤖 N · 🌙 M" (live agents, sleeping tabs), and clicking it sleeps every safe
   terminal that has been quiet for ~15 minutes.
 - **Restore asleep** — the F14 reboot restore recreates every terminal *asleep*
   (plain shell in the conversation's directory, conversation id recorded) instead
@@ -50,7 +50,7 @@ user's place; hibernating frees the memory and keeps both.
   the user's viewing of it has happened within the threshold.
 - While a terminal's agent waits for the user (`attention`), the system shall
   require the longer attention threshold (default 24 hours) instead, and shall
-  keep the question with the record so the tab shows 💤⚠️ and its hover text
+  keep the question with the record so the tab shows 🌙⚠️ and its hover text
   repeats the question. *(The user: an unanswered question loses nothing on
   resume — the conversation still holds it.)*
 - While automatic hibernation is enabled, the system shall periodically hibernate
@@ -73,16 +73,16 @@ user's place; hibernating frees the memory and keeps both.
   as running background work (not safe), in addition to what the agent's footer
   shows — the footer can be crowded out (e.g. by an update notice), the process
   tree cannot.
-- While a terminal is hibernated, the system shall show 💤 on its tab instead of
+- While a terminal is hibernated, the system shall show 🌙 on its tab instead of
   the agent-status icon, and say "asleep — view to wake" in its hover text.
 - When the user views a hibernated terminal (tab click, task-panel terminal, or a
   focus by autorun / the control API), the system shall type
   `claude --resume <id>` into it and clear the record.
 - If a hibernated terminal's agent is started by other means (the user typed
   `claude`), the system shall drop its record rather than start a second agent.
-- When the user picks "💤 Sleep" on a tab, the system shall hibernate that
+- When the user picks "🌙 Sleep" on a tab, the system shall hibernate that
   terminal if it is safe, ignoring the idle threshold, and otherwise say why not.
-- The system shall show "🤖 N · 💤 M" — live agent terminals and hibernated
+- The system shall show "🤖 N · 🌙 M" — live agent terminals and hibernated
   terminals — in the tab bar; when clicked, it shall hibernate every safe,
   non-viewed terminal idle for at least 15 minutes.
 - When the user restores terminals after a reboot (F14), the system shall create

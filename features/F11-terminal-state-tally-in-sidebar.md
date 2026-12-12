@@ -35,4 +35,4 @@ per-terminal status (H-epic) into one glanceable line.
 - Keep it quiet: no blinking or attention-grabbing animation — it's a summary
   readout, consistent with the "no icons blinking" principle.
 
-> *Amended 2026-12-12 (F28): the tally's state chips became additive filter toggles (`+N`), it gained a 💤 chip, and its total opens a stats popup.*
+> *Amended 2026-12-12 (F28): the tally's state chips became additive filter toggles (`+N`), it gained a 🌙 chip, and its total opens a stats popup.*
