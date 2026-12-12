@@ -15,9 +15,10 @@ Every filter button for the terminal strip **only adds**. A terminal is shown wh
 
 A terminal's state tags: its agent state (⚠️ attention, 🔐 approval, ⏳ waiting,
 🤖 working, ✅ done, or ▪ awake with no status); a hibernated terminal (F23) has 💤
-instead, plus ⚠️ when it went to sleep with a question waiting. So one terminal can
-carry two tags, and a sleeping terminal with a question stays visible through ⚠️
-while 💤 is released.
+instead. **A sleeping terminal is never shown while 💤 is released** — not through
+⚠️, not through ★: 💤 is its only way into the strip. The status it went to sleep
+with (e.g. ⚠️ a question waiting) still counts in the tally totals and the popup's
+overlaps, so you can see that 12 of the sleepers have a question.
 
 **State chips live in the F11 tally** under the search box (the "234 term ⚠️ 33 …"
 block): each chip is now a toggle button, and the tally gains a 💤 chip. Pressed =
@@ -64,8 +65,11 @@ means "show these", and `+N` always means "this many more (or fewer) tabs".
   checked, or `+★` is pressed and it is starred) and at least one of its state tags
   is pressed.
 - The system shall give an awake terminal exactly one state tag (its agent state, or
-  ▪ when it has none) and a hibernated terminal 💤, plus ⚠️ when its hibernation
-  record carries an attention status.
+  ▪ when it has none) and a hibernated terminal only the 💤 tag for visibility.
+- While 💤 is released, the system shall not show any hibernated terminal, whatever
+  other chips, categories or ★ are pressed.
+- The system shall count a hibernated terminal's recorded status (e.g. ⚠️) in that
+  state's tally total and as an overlap in the stats popup.
 - The system shall show the state chips, including 💤, in the terminal tally, each
   as a toggle button showing pressed or released.
 - The system shall show a chip for every tag that at least one open terminal
@@ -106,5 +110,5 @@ means "show these", and `+N` always means "this many more (or fewer) tabs".
 - The asleep set is the F23 hibernation records the main process already pushes.
 - The sidebar is 200px wide (172px of content): chips are icon + number, words go in
   the tooltip.
-- An F14 restore brings every terminal back asleep; with 💤 released only those that
-  slept with a question remain, and the empty-state message covers the rest.
+- An F14 restore brings every terminal back asleep; with 💤 released the strip is
+  empty and the empty-state message says so.
