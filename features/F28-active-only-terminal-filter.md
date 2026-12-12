@@ -1,92 +1,110 @@
 ---
 id: F28
 epic: F — In-app terminals
-title: Mode chips in the sidebar Terminals section (+★ starred, −💤 asleep)
-size: S
-requires: [F20, F22, F23]
+title: Additive terminal filter — state chips in the tally (+N), a +★ chip, a stats popup
+size: M
+requires: [F11, F20, F22, F23]
 novel: false
 ---
 
 ## What
-The sidebar's **Terminals** section has two kinds of filter. The category
-checkboxes (F20) pick *which categories* the strip shows. Two **mode chips** sit
-above them, on one line, and *change* that list:
+Every filter button for the terminal strip **only adds**. A terminal is shown when
 
-- **`+N ★`** — the F22 "★ Starred" mode: also show starred terminals from
-  categories that are unchecked. `N` is how many tabs it adds right now, so it
-  counts only starred terminals the categories don't already show (and, with
-  `−💤` pressed, only awake ones).
-- **`−N 💤`** — "active only": hide hibernated (💤, F23) terminals. `N` is how many
-  of the tabs shown by the categories and `+★` are asleep, i.e. how many it removes.
+- its category is checked (F20) **or** `+★` is pressed and it is starred (F22), **and**
+- at least one of its **state tags** is pressed.
 
-Each chip is a toggle button (pressed / not pressed). The numbers are recomputed
-from the current filters on every change, so a chip always says what clicking it
-does (or, pressed, what it is doing). The labels are icons only, because the
-sidebar is narrow; the hover tooltip spells it out ("Add 4 starred terminals from
-hidden categories", "Hide 18 asleep terminals"). The section header shows
-`shown / total`.
+A terminal's state tags: its agent state (⚠️ attention, 🔐 approval, ⏳ waiting,
+🤖 working, ✅ done, or ▪ awake with no status); a hibernated terminal (F23) has 💤
+instead, plus ⚠️ when it went to sleep with a question waiting. So one terminal can
+carry two tags, and a sleeping terminal with a question stays visible through ⚠️
+while 💤 is released.
 
-While `−💤` is pressed, the category counts count only awake terminals, and a
-category whose terminals all sleep stays listed with 0.
+**State chips live in the F11 tally** under the search box (the "234 term ⚠️ 33 …"
+block): each chip is now a toggle button, and the tally gains a 💤 chip. Pressed =
+filled, released = dashed outline.
 
-Hiding is view-only: nothing is woken, closed or put to sleep. A hidden terminal
-comes back the moment it wakes or the chip is released.
+Every chip shows **`+N`**, computed live from the current filters:
+
+- released: how many terminals pressing it would add (they pass the category/★
+  part, carry this tag, and are hidden now);
+- pressed: how many are visible only through it — the number that would disappear
+  if it were released.
+
+A terminal reachable through two pressed tags is in neither number, so nothing is
+counted twice.
+
+The **Terminals** section keeps the category checkboxes and one chip, `+N ★`: the
+starred terminals it adds (starred, category unchecked, a pressed state tag). The
+category counts count terminals that pass the state filter.
+
+The tally's total reads `shown/total term` (just `total term` when nothing is
+hidden) and is a button: it opens a **stats popup** with the full numbers — each
+state with a bar and its overlaps ("⚠️ 33 · 12 💤"), a per-category table (all, ⚠️,
+⏳, 🤖, 💤), task / subgoal / intake terminals, starred and orchestrator (F25)
+counts. The state rows in the popup toggle the same filter.
+
+Filtering is view-only: nothing is woken, closed or put to sleep.
 
 ## Why it exists
-F23 keeps a sleeping terminal's tab so its conversation stays one click away; a
-day's worth of hibernated workers turns the strip into 30 tabs of which 5 are doing
-anything. The user wants to see just the live ones without closing the rest.
+F23 keeps a sleeping terminal's tab; a day of hibernated workers turns the strip
+into 30 tabs of which 5 matter. The user also wants to drop the terminals that don't
+need them right now — agents that are working, or waiting on CI — and see only what
+waits for them.
 
-A first cut put "Active only" as one more checkbox under "★ Starred", which read as
-another category. Neither "Starred" nor "Active only" is a category: they add to or
-remove from what the categories select, so they look different and say by how much.
+Two earlier cuts subtracted ("Active only", then `−N 💤`). Mixed with the additive
+★ and category filters, a subtracting button made the numbers hard to read, and
+because a terminal can be both asleep and waiting for an answer, one subtraction
+hid things the user still wanted. With every button adding, a pressed chip always
+means "show these", and `+N` always means "this many more (or fewer) tabs".
 
-> *"+3 star, −25 inactive — buttons pressed or not, to tune it in detail."*
+> *"All buttons must only give a plus — but one terminal can be in several groups."*
 
 ## Acceptance criteria (EARS)
-- While at least one terminal is open, the system shall show the `+★` and `−💤`
-  chips on one line above the category checkboxes, in place of a "★ Starred"
-  checkbox row.
-- The system shall show on `+★` the number of starred open terminals that the
-  category filter hides and, while `−💤` is pressed, that are awake.
-- The system shall show on `−💤` the number of hibernated terminals that the
-  category filter and `+★` would show.
-- When the user clicks a chip, the system shall toggle its mode and show it pressed
-  or not pressed.
-- While a chip is not pressed and its number is 0, the system shall show it dimmed
-  and disabled; a pressed chip shall stay clickable whatever its number.
-- While `−💤` is pressed, the system shall not show a hibernated terminal's tab,
-  whatever its category or star.
-- While `−💤` is not pressed, the system shall show the strip exactly as F20/F22
-  define it.
-- While `−💤` is pressed, the system shall count only awake terminals in the
-  category counts, and shall keep listing a category whose open terminals are all
-  asleep, with a count of 0.
-- The system shall show `shown / total` open terminals in the section header.
-- The system shall give each chip a tooltip saying in words what it adds or hides
-  and how many.
-- When a shown terminal goes to sleep while `−💤` is pressed, the system shall drop
-  its tab and move the active tab to another shown terminal, as when a category is
-  unchecked; when a hidden one wakes, it shall show it again.
+- The system shall show a terminal in the strip if and only if (its category is
+  checked, or `+★` is pressed and it is starred) and at least one of its state tags
+  is pressed.
+- The system shall give an awake terminal exactly one state tag (its agent state, or
+  ▪ when it has none) and a hibernated terminal 💤, plus ⚠️ when its hibernation
+  record carries an attention status.
+- The system shall show the state chips, including 💤, in the terminal tally, each
+  as a toggle button showing pressed or released.
+- The system shall show a chip for every tag that at least one open terminal
+  carries, and for every released tag.
+- While a chip is released, the system shall show on it `+N`, where N is the number
+  of hidden terminals that pass the category/★ part and carry its tag.
+- While a chip is pressed, the system shall show on it `+N`, where N is the number
+  of visible terminals none of whose other tags is pressed.
+- The system shall show `+N ★` in the Terminals section, N being the starred
+  terminals whose category is unchecked and that have a pressed state tag; while it
+  is released and N is 0 the chip shall be dimmed and disabled.
+- The system shall count, next to each category, its terminals that have a pressed
+  state tag, and shall keep listing a category whose count is 0.
+- The system shall show `shown/total term` in the tally while any terminal is
+  hidden, and `total term` otherwise.
+- When the user clicks the tally's total, the system shall open the stats popup;
+  when the user clicks outside it or presses Escape, the system shall close it.
+- The stats popup shall show per-state counts with overlaps, a per-category table,
+  task / subgoal / intake counts, and starred and orchestrator counts; clicking a
+  state row shall toggle that state chip.
+- The system shall give every chip a tooltip that says in words what it adds or
+  holds and how many.
 - The system shall apply the same visibility to the strip, the attention cycle and
   the active-tab re-homing (one predicate).
-- If every terminal the other filters show is asleep, then the system shall say so
-  in the empty strip and point at the `−💤` chip, instead of a blank pane.
-- The system shall persist both modes locally across app restarts.
-- Toggling a chip shall not wake, close or hibernate any terminal and shall not
+- If every open terminal is hidden by the filters, then the system shall say in the
+  empty strip which filter hides them, instead of a blank pane.
+- The system shall persist the released state tags and `+★` locally across app
+  restarts; a previously saved "Active only" setting shall start with 💤 released.
+- Toggling any chip shall not wake, close or hibernate any terminal and shall not
   change any tmux session.
 
 ## Build notes
-- Extend the strip-visibility predicate (F22's `terminalVisible`) with
-  `activeOnly` and the set of asleep session names; the asleep check comes first
-  and beats the ★ override.
-- Chip numbers come from the same predicate: `+★` = starred terminals with
-  `!categoryVisible(t)` (and awake if `−💤`); `−💤` = asleep terminals that
-  `terminalVisible(t, {…, activeOnly: false})` shows.
-- The asleep set is the F23 hibernation records the main process already pushes to
-  the renderer. Don't read `.hibernated.json` again.
-- Sidebar is 200px wide (172px of content): two chips with words don't fit on one
-  line, which is why the labels are icons plus a tooltip.
-- An F14 restore brings every terminal back asleep, so with `−💤` pressed the strip
-  is empty right after a reboot restore; the empty-state message covers that.
-- Both modes are plain `localStorage` booleans (F22's key and one more).
+- One pure helper gives a terminal's tags (hibernation record first, else the agent
+  status, else ▪); the strip predicate (F22's `terminalVisible`), the chip numbers,
+  the category counts and the popup all use it.
+- Store the *released* tags (`Set`), so a state that appears later is shown by
+  default.
+- The asleep set is the F23 hibernation records the main process already pushes.
+- The sidebar is 200px wide (172px of content): chips are icon + number, words go in
+  the tooltip.
+- An F14 restore brings every terminal back asleep; with 💤 released only those that
+  slept with a question remain, and the empty-state message covers the rest.
