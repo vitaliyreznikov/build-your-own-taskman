@@ -72,3 +72,5 @@ click.
   so the two can't drift.
 - A small positioned menu at the cursor is enough (close on outside click or
   Escape); no native menu needed.
+
+> *Amended 2026-12-12 (F28): the "★ Starred" checkbox row became the `+N ★` mode chip; the mode itself is unchanged.*
