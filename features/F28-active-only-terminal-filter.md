@@ -21,8 +21,9 @@ with (e.g. ⚠️ a question waiting) still counts in the tally totals and the p
 overlaps, so you can see that 12 of the sleepers have a question.
 
 **State chips live in the F11 tally** under the search box (the "234 term ⚠️ 33 …"
-block): each chip is now a toggle button, and the tally gains a 💤 chip. Pressed =
-filled, released = dashed outline.
+block): each chip is now a toggle button, and the tally gains a 💤 chip and the ★
+chip. Pressed = filled with a solid border in the state's colour; released = hollow,
+dashed, faded, with a grey icon — the two must be told apart at a glance.
 
 Every chip shows **`+N`**, computed live from the current filters:
 
@@ -34,9 +35,10 @@ Every chip shows **`+N`**, computed live from the current filters:
 A terminal reachable through two pressed tags is in neither number, so nothing is
 counted twice.
 
-The **Terminals** section keeps the category checkboxes and one chip, `+N ★`: the
-starred terminals it adds (starred, category unchecked, a pressed state tag). The
-category counts count terminals that pass the state filter.
+The ★ chip sits in the same tally, after the state chips: `★ +N`, the starred
+terminals it adds (starred, category unchecked, a pressed state tag). The
+**Terminals** section keeps only the category checkboxes, whose counts count
+terminals that pass the state filter.
 
 The tally's total reads `shown/total term` (just `total term` when nothing is
 hidden) and is a button: it opens a **stats popup** with the full numbers — each
@@ -78,9 +80,11 @@ means "show these", and `+N` always means "this many more (or fewer) tabs".
   of hidden terminals that pass the category/★ part and carry its tag.
 - While a chip is pressed, the system shall show on it `+N`, where N is the number
   of visible terminals none of whose other tags is pressed.
-- The system shall show `+N ★` in the Terminals section, N being the starred
-  terminals whose category is unchecked and that have a pressed state tag; while it
-  is released and N is 0 the chip shall be dimmed and disabled.
+- The system shall show `★ +N` in the terminal tally after the state chips, N being
+  the starred terminals whose category is unchecked and that have a pressed state
+  tag; while it is released and N is 0 the chip shall be hidden.
+- The system shall draw a pressed chip filled with a solid border and a released
+  chip hollow, dashed and faded with a grey icon.
 - The system shall count, next to each category, its terminals that have a pressed
   state tag, and shall keep listing a category whose count is 0.
 - The system shall show `shown/total term` in the tally while any terminal is
