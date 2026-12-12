@@ -22,7 +22,7 @@ overlaps, so you can see that 12 of the sleepers have a question.
 
 **State chips live in the F11 tally** under the search box (the "234 term ⚠️ 33 …"
 block): each chip is now a toggle button, and the tally gains a 💤 chip and the ★
-chip. Pressed = filled with a solid border in the state's colour; released = hollow,
+chip. Pressed = filled with one accent colour, the same for every chip (the state's colour stays in its icon), so every chip changes the same way; released = hollow,
 dashed, faded, with a grey icon — the two must be told apart at a glance.
 
 Every chip shows **`+N`**, computed live from the current filters:
@@ -83,7 +83,7 @@ means "show these", and `+N` always means "this many more (or fewer) tabs".
 - The system shall show `★ +N` in the terminal tally after the state chips, N being
   the starred terminals whose category is unchecked and that have a pressed state
   tag; while it is released and N is 0 the chip shall be hidden.
-- The system shall draw a pressed chip filled with a solid border and a released
+- The system shall draw every pressed chip in the same accent fill and a released
   chip hollow, dashed and faded with a grey icon.
 - The system shall count, next to each category, its terminals that have a pressed
   state tag, and shall keep listing a category whose count is 0.
